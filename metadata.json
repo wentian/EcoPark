@@ -1,0 +1,8 @@
+{
+  "name": "EcoPark Guardian",
+  "description": "A comprehensive Operation Management Platform for Electroplating Industrial Parks, featuring enterprise lifecycle management, real-time safety monitoring, and intelligent access control.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}
