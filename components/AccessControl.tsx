@@ -1,17 +1,25 @@
+
 import React, { useState } from 'react';
 import { MOCK_ACCESS_LOGS } from '../constants';
 import { AccessLog } from '../types';
-import { Search, Filter, Truck, UserCheck, ShieldCheck, Clock } from 'lucide-react';
+import { Search, Filter, Truck, UserCheck, ShieldCheck, Clock, X } from 'lucide-react';
 
 const AccessControl: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'vehicle' | 'person'>('vehicle');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const filteredLogs = MOCK_ACCESS_LOGS.filter(log => 
     activeTab === 'vehicle' ? log.type === 'Vehicle' : log.type === 'Person'
   );
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert('车辆预约备案已提交成功！');
+    setIsModalOpen(false);
+  };
+
   return (
-    <div className="p-6 animate-fade-in">
+    <div className="p-6 animate-fade-in relative">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-900">人员与车辆进出管理</h1>
         <p className="text-slate-500 text-sm">身份备案 • 预约审批 • 实时管控</p>
@@ -74,7 +82,10 @@ const AccessControl: React.FC = () => {
              <button className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-600 flex items-center hover:bg-slate-50">
                <Filter size={16} className="mr-2" /> 筛选
              </button>
-             <button className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm flex items-center hover:bg-blue-700 shadow-sm">
+             <button 
+              onClick={() => setIsModalOpen(true)}
+              className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm flex items-center hover:bg-blue-700 shadow-sm"
+             >
                {activeTab === 'vehicle' ? '车辆备案 / 预约' : '人员登记 / 访客预约'}
              </button>
            </div>
@@ -126,6 +137,75 @@ const AccessControl: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+             <div className="flex justify-between items-center p-6 border-b border-slate-100">
+              <h3 className="text-xl font-bold text-slate-900">
+                {activeTab === 'vehicle' ? '车辆备案 / 预约' : '人员通行登记'}
+              </h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <X size={24} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+               {activeTab === 'vehicle' ? (
+                 <>
+                   <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">车牌号码</label>
+                      <input type="text" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="如: 苏E·88888" />
+                   </div>
+                   <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">车辆类型</label>
+                      <select className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                        <option value="Logistics">普通物流车</option>
+                        <option value="Hazmat">危化品运输车</option>
+                        <option value="Visitor">访客车辆</option>
+                        <option value="Commuter">通勤班车</option>
+                      </select>
+                   </div>
+                   <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">驾驶员姓名</label>
+                        <input type="text" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">联系电话</label>
+                        <input type="tel" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                      </div>
+                   </div>
+                   <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">预计入园时间</label>
+                      <input type="datetime-local" className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                   </div>
+                 </>
+               ) : (
+                 <div className="text-center py-8 text-slate-500">
+                   人员登记表单功能开发中...
+                 </div>
+               )}
+
+               <div className="pt-4 flex justify-end space-x-3">
+                  <button 
+                    type="button" 
+                    onClick={() => setIsModalOpen(false)}
+                    className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium"
+                  >
+                    取消
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium shadow-sm"
+                  >
+                    确认提交
+                  </button>
+               </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

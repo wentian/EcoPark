@@ -1,11 +1,13 @@
+
 import React, { useState } from 'react';
 import { MOCK_ENTERPRISES, CHART_COLORS } from '../constants';
 import { Enterprise, EnterpriseStatus, RiskLevel } from '../types';
-import { Search, Plus, Filter, FileText, MoreHorizontal, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Search, Plus, Filter, FileText, MoreHorizontal, AlertCircle, CheckCircle2, X } from 'lucide-react';
 
 const EnterpriseManager: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [searchTerm, setSearchTerm] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const filteredEnterprises = MOCK_ENTERPRISES.filter(ent => {
     const matchesSearch = ent.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -31,14 +33,24 @@ const EnterpriseManager: React.FC = () => {
     return <span className={`px-2 py-1 rounded text-xs font-bold ${colorClass}`}>{level}</span>;
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Mock submission logic
+    alert("企业入驻申请已提交，等待审核。");
+    setIsModalOpen(false);
+  };
+
   return (
-    <div className="p-6 animate-fade-in">
+    <div className="p-6 animate-fade-in relative">
       <div className="flex flex-col md:flex-row justify-between items-center mb-8">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">入驻企业全周期管理</h1>
           <p className="text-slate-500 text-sm mt-1">资质审核 • 信息建档 • 日常监管 • 退出清算</p>
         </div>
-        <button className="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-sm transition-colors">
+        <button 
+          onClick={() => setIsModalOpen(true)}
+          className="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-sm transition-colors"
+        >
           <Plus size={18} className="mr-2" />
           企业入驻登记
         </button>
@@ -141,6 +153,70 @@ const EnterpriseManager: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Registration Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div className="flex justify-between items-center p-6 border-b border-slate-100">
+              <h3 className="text-xl font-bold text-slate-900">企业入驻登记</h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <X size={24} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">企业名称</label>
+                <input type="text" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="请输入企业全称" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                   <label className="block text-sm font-medium text-slate-700 mb-1">所属行业</label>
+                   <input type="text" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="如: 五金电镀" />
+                </div>
+                <div>
+                   <label className="block text-sm font-medium text-slate-700 mb-1">预估风险等级</label>
+                   <select className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                     <option>Low (低)</option>
+                     <option>Medium (中)</option>
+                     <option>High (高)</option>
+                   </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                   <label className="block text-sm font-medium text-slate-700 mb-1">联系人</label>
+                   <input type="text" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="姓名" />
+                </div>
+                <div>
+                   <label className="block text-sm font-medium text-slate-700 mb-1">联系电话</label>
+                   <input type="tel" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="手机号码" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">拟申请危化品存储量 (吨)</label>
+                <input type="number" step="0.1" className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="0.0" />
+              </div>
+              
+              <div className="pt-4 flex justify-end space-x-3">
+                <button 
+                  type="button" 
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium"
+                >
+                  取消
+                </button>
+                <button 
+                  type="submit" 
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium shadow-sm"
+                >
+                  提交申请
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

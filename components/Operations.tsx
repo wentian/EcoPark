@@ -1,10 +1,19 @@
-import React from 'react';
+
+import React, { useState } from 'react';
 import { MOCK_WORK_ORDERS } from '../constants';
-import { ClipboardList, Bell, CheckCircle, AlertCircle, Clock } from 'lucide-react';
+import { ClipboardList, Bell, CheckCircle, AlertCircle, Clock, X } from 'lucide-react';
 
 const Operations: React.FC = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert('工单创建成功，已派发给相关责任人。');
+    setIsModalOpen(false);
+  };
+
   return (
-    <div className="p-6 animate-fade-in">
+    <div className="p-6 animate-fade-in relative">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-900">日常运营管理</h1>
         <p className="text-slate-500 text-sm">工单管理 • 巡检记录 • 园区公告</p>
@@ -18,7 +27,12 @@ const Operations: React.FC = () => {
               <h3 className="text-lg font-bold text-slate-800 flex items-center">
                  <ClipboardList className="mr-2 text-blue-600" /> 工单中心
               </h3>
-              <button className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm shadow-sm hover:bg-blue-700">新建工单</button>
+              <button 
+                onClick={() => setIsModalOpen(true)}
+                className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm shadow-sm hover:bg-blue-700"
+              >
+                新建工单
+              </button>
            </div>
            
            <div className="space-y-4">
@@ -92,8 +106,70 @@ const Operations: React.FC = () => {
               </div>
            </div>
         </div>
-
       </div>
+
+      {/* Work Order Modal */}
+      {isModalOpen && (
+         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fade-in">
+           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+              <div className="flex justify-between items-center p-6 border-b border-slate-100">
+                 <h3 className="text-xl font-bold text-slate-900">新建运维工单</h3>
+                 <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                   <X size={24} />
+                 </button>
+              </div>
+              <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                 <div>
+                   <label className="block text-sm font-medium text-slate-700 mb-1">工单标题</label>
+                   <input type="text" required className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="简述问题..." />
+                 </div>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div>
+                       <label className="block text-sm font-medium text-slate-700 mb-1">优先级</label>
+                       <select className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                          <option value="Low">Low (普通)</option>
+                          <option value="Medium">Medium (重要)</option>
+                          <option value="High">High (紧急)</option>
+                       </select>
+                    </div>
+                    <div>
+                       <label className="block text-sm font-medium text-slate-700 mb-1">工单类型</label>
+                       <select className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                          <option value="Maintenance">设施维修</option>
+                          <option value="Inspection">安全巡检</option>
+                          <option value="Audit">合规审计</option>
+                          <option value="Cleaning">清洁卫生</option>
+                       </select>
+                    </div>
+                 </div>
+                 <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">指派给 (部门/人员)</label>
+                    <input type="text" className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="如: 工程部 - 张工" />
+                 </div>
+                 <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">详细描述</label>
+                    <textarea rows={4} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="请详细描述问题情况、位置及具体要求..."></textarea>
+                 </div>
+
+                 <div className="pt-4 flex justify-end space-x-3">
+                   <button 
+                     type="button" 
+                     onClick={() => setIsModalOpen(false)}
+                     className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium"
+                   >
+                     取消
+                   </button>
+                   <button 
+                     type="submit" 
+                     className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium shadow-sm"
+                   >
+                     创建工单
+                   </button>
+                 </div>
+              </form>
+           </div>
+         </div>
+      )}
     </div>
   );
 };
