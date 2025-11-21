@@ -1,12 +1,13 @@
 
-import { Enterprise, EnterpriseStatus, RiskLevel, HazmatSensor, AccessLog, WorkOrder, VehicleType, SystemLog, Role, UserAccount } from './types';
+import { Enterprise, EnterpriseStatus, RiskLevel, HazmatSensor, AccessLog, WorkOrder, VehicleType, SystemLog, Role, UserAccount, Department, Employee, CameraDevice, ParkNotification, InspectionTask } from './types';
 import { 
   LayoutDashboard, 
   Building2, 
   ShieldAlert, 
   Car, 
   ClipboardList, 
-  Settings 
+  Settings,
+  Server 
 } from 'lucide-react';
 
 export const MENU_ITEMS = [
@@ -15,6 +16,7 @@ export const MENU_ITEMS = [
   { path: '/safety', label: '安全管控', icon: ShieldAlert },
   { path: '/access', label: '人员车辆通行', icon: Car },
   { path: '/operations', label: '日常运营', icon: ClipboardList },
+  { path: '/devices', label: '设备管理', icon: Server },
   { path: '/settings', label: '系统设置', icon: Settings },
 ];
 
@@ -32,6 +34,13 @@ export const MOCK_SENSORS: HazmatSensor[] = [
   { id: 'S003', location: 'B区-危化库', type: 'Temperature', value: 55.2, unit: '°C', status: 'Critical', lastUpdated: '10:00:02' },
   { id: 'S004', location: 'B区-危化库', type: 'Pressure', value: 101.3, unit: 'kPa', status: 'Normal', lastUpdated: '10:00:02' },
   { id: 'S005', location: 'C区-废水池', type: 'Humidity', value: 88, unit: '%', status: 'Warning', lastUpdated: '10:00:10' },
+];
+
+export const MOCK_CAMERAS: CameraDevice[] = [
+  { id: 'CAM001', name: 'A区-危化库全景', location: 'A区-1号仓', ipAddress: '192.168.1.201', status: 'Online', installDate: '2023-01-15' },
+  { id: 'CAM002', name: '园区主出入口', location: '北门', ipAddress: '192.168.1.202', status: 'Online', installDate: '2023-01-15' },
+  { id: 'CAM003', name: 'B区-废水处理站', location: 'B区', ipAddress: '192.168.1.203', status: 'Maintenance', installDate: '2023-02-10' },
+  { id: 'CAM004', name: 'C区-消防通道', location: 'C区', ipAddress: '192.168.1.204', status: 'Offline', installDate: '2023-03-05' },
 ];
 
 export const MOCK_ACCESS_LOGS: AccessLog[] = [
@@ -68,6 +77,32 @@ export const MOCK_USERS: UserAccount[] = [
   { id: 'U002', username: 'security_lead', name: '张建国', role: '安保人员', department: '安保部', email: 'zhang.jg@ecopark.com', phone: '13912345678', status: 'Active', lastLogin: '2023-10-26 08:30:00' },
   { id: 'U003', username: 'ops_manager', name: '李运维', role: '巡检人员', department: '工程部', email: 'li.yw@ecopark.com', phone: '13787654321', status: 'Frozen', lastLogin: '2023-10-20 14:20:00' },
   { id: 'U004', username: 'ent_user_01', name: '宏达管理员', role: '企业管理员', department: '宏达电镀', email: 'admin@hongda.com', phone: '13666666666', status: 'Active', lastLogin: '2023-10-25 16:00:00' },
+];
+
+export const MOCK_DEPARTMENTS: Department[] = [
+  { id: 'D001', name: '运营中心', manager: '李总', description: '负责园区整体运营与统筹', memberCount: 12, createTime: '2023-01-01' },
+  { id: 'D002', name: '安保部', manager: '王队', description: '负责园区安全保卫工作', memberCount: 45, createTime: '2023-01-01' },
+  { id: 'D003', name: '工程部', manager: '赵工', description: '负责设施设备维护与检修', memberCount: 20, createTime: '2023-02-15' },
+  { id: 'D004', name: '客户服务部', manager: '钱经理', description: '对接企业入驻与日常服务', memberCount: 8, createTime: '2023-03-01' },
+];
+
+export const MOCK_EMPLOYEES: Employee[] = [
+  { id: 'EMP001', name: '张三', department: '运营中心', position: '运营专员', phone: '13800138001', email: 'zhangsan@ecopark.com', status: 'Active', joinDate: '2023-03-10' },
+  { id: 'EMP002', name: '李四', department: '安保部', position: '保安班长', phone: '13800138002', email: 'lisi@ecopark.com', status: 'Active', joinDate: '2023-04-12' },
+  { id: 'EMP003', name: '王五', department: '工程部', position: '高级电工', phone: '13800138003', email: 'wangwu@ecopark.com', status: 'Leave', joinDate: '2023-05-20' },
+  { id: 'EMP004', name: '赵六', department: '客户服务部', position: '客服主管', phone: '13800138004', email: 'zhaoliu@ecopark.com', status: 'Active', joinDate: '2023-02-01' },
+];
+
+export const MOCK_NOTIFICATIONS: ParkNotification[] = [
+  { id: 'NOT001', title: '关于开展第四季度危化品专项安全检查的通知', type: 'Important', content: '为确保园区安全生产，定于本月28日开展全园区危化品存储专项检查。', publishDate: '2023-10-20', publisher: '安全科' },
+  { id: 'NOT002', title: '园区北门道路施工维护公告', type: 'Operation', content: '北门将于10月25日至27日进行路面修补，请过往车辆绕行东门。', publishDate: '2023-10-18', publisher: '运营中心' },
+  { id: 'NOT003', title: '11月份消防演练活动报名', type: 'Activity', content: '请各企业于11月5日前上报参加消防演练的人员名单。', publishDate: '2023-10-25', publisher: '安保部' },
+];
+
+export const MOCK_INSPECTIONS: InspectionTask[] = [
+  { id: 'INS001', name: 'A区危化品库房早班巡查', area: 'A区', inspector: '张三', scheduledDate: '2023-10-26', status: 'In Progress', result: 'Normal' },
+  { id: 'INS002', name: '全园区消防设施月度点检', area: '全园区', inspector: '李四', scheduledDate: '2023-10-25', status: 'Completed', result: 'Issues Found' },
+  { id: 'INS003', name: 'B区污水处理设备检查', area: 'B区', inspector: '王五', scheduledDate: '2023-10-27', status: 'Pending', result: 'Pending' },
 ];
 
 export const CHART_COLORS = {

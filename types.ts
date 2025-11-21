@@ -42,6 +42,15 @@ export interface HazmatSensor {
   lastUpdated: string;
 }
 
+export interface CameraDevice {
+  id: string;
+  name: string;
+  location: string;
+  ipAddress: string;
+  status: 'Online' | 'Offline' | 'Maintenance';
+  installDate: string;
+}
+
 export interface AccessLog {
   id: string;
   type: 'Person' | 'Vehicle';
@@ -61,7 +70,7 @@ export interface WorkOrder {
   status: 'Open' | 'In Progress' | 'Resolved';
   assignee: string;
   dueDate: string;
-  type: 'Maintenance' | 'Inspection' | 'Audit';
+  type: 'Maintenance' | 'Inspection' | 'Audit' | 'Cleaning';
 }
 
 export interface SystemLog {
@@ -93,4 +102,44 @@ export interface UserAccount {
   phone: string;
   status: 'Active' | 'Frozen';
   lastLogin: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  manager: string;
+  description: string;
+  memberCount: number;
+  createTime: string;
+}
+
+export interface Employee {
+  id: string;
+  name: string;
+  avatar?: string;
+  department: string; 
+  position: string;
+  phone: string;
+  email: string;
+  status: 'Active' | 'Leave' | 'Resigned';
+  joinDate: string;
+}
+
+export interface ParkNotification {
+  id: string;
+  title: string;
+  type: 'Important' | 'Operation' | 'Activity';
+  content: string;
+  publishDate: string;
+  publisher: string;
+}
+
+export interface InspectionTask {
+  id: string;
+  name: string;
+  area: string;
+  inspector: string;
+  scheduledDate: string;
+  status: 'Pending' | 'In Progress' | 'Completed';
+  result: 'Normal' | 'Issues Found' | 'Pending';
 }

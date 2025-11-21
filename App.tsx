@@ -8,6 +8,7 @@ import SafetyControl from './components/SafetyControl';
 import AccessControl from './components/AccessControl';
 import Operations from './components/Operations';
 import Settings from './components/Settings';
+import DeviceManager from './components/DeviceManager';
 import GeminiAssistant from './components/GeminiAssistant';
 import Login from './components/Login';
 import { Menu, X, LogOut, Bell } from 'lucide-react';
@@ -152,6 +153,7 @@ const App: React.FC = () => {
                <Route path="/safety" element={<SafetyControl />} />
                <Route path="/access" element={<AccessControl />} />
                <Route path="/operations" element={<Operations />} />
+               <Route path="/devices" element={<DeviceManager />} />
                <Route path="/settings" element={<Settings />} />
                <Route path="*" element={<Navigate to="/" replace />} />
              </Routes>

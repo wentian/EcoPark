@@ -2,10 +2,10 @@
 import React from 'react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
-  PieChart, Pie, Cell, Legend 
+  PieChart, Pie, Cell, Legend, BarChart, Bar 
 } from 'recharts';
-import { MOCK_ENTERPRISES, MOCK_ACCESS_LOGS, CHART_COLORS, MOCK_SENSORS } from '../constants';
-import { Users, Truck, AlertTriangle, Activity, MapPin, ShieldAlert, Building2 } from 'lucide-react';
+import { MOCK_ENTERPRISES, MOCK_ACCESS_LOGS, CHART_COLORS, MOCK_SENSORS, MOCK_WORK_ORDERS, MOCK_INSPECTIONS } from '../constants';
+import { Users, Truck, AlertTriangle, Activity, MapPin, ShieldAlert, Building2, ClipboardList, ClipboardCheck } from 'lucide-react';
 
 const dataTrend = [
   { name: '06:00', people: 40, vehicles: 24 },
@@ -39,6 +39,20 @@ const StatCard: React.FC<{ title: string; value: string | number; subValue?: str
 const Dashboard: React.FC = () => {
   const activeEnterprises = MOCK_ENTERPRISES.filter(e => e.status === 'Active').length;
   const criticalSensors = MOCK_SENSORS.filter(s => s.status === 'Critical').length;
+
+  // Work Order Stats Calculation
+  const woStats = [
+    { name: '待处理', value: MOCK_WORK_ORDERS.filter(w => w.status === 'Open').length, fill: CHART_COLORS.rose },
+    { name: '进行中', value: MOCK_WORK_ORDERS.filter(w => w.status === 'In Progress').length, fill: CHART_COLORS.amber },
+    { name: '已解决', value: MOCK_WORK_ORDERS.filter(w => w.status === 'Resolved').length, fill: CHART_COLORS.emerald },
+  ];
+
+  // Inspection Stats Calculation
+  const inspStats = [
+    { name: '正常', value: MOCK_INSPECTIONS.filter(i => i.result === 'Normal').length },
+    { name: '隐患', value: MOCK_INSPECTIONS.filter(i => i.result === 'Issues Found').length },
+    { name: '待定', value: MOCK_INSPECTIONS.filter(i => i.result === 'Pending').length },
+  ];
 
   return (
     <div className="space-y-6 p-6 animate-fade-in">
@@ -143,6 +157,65 @@ const Dashboard: React.FC = () => {
               <p className="text-xs text-slate-500">总企业数</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Operational Stats Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Work Order Statistics */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+           <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-800 flex items-center">
+                 <ClipboardList className="mr-2 text-slate-500" size={20} /> 工单状态统计
+              </h3>
+              <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded-full">总计: {MOCK_WORK_ORDERS.length}</span>
+           </div>
+           <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                 <BarChart data={woStats} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                    <XAxis type="number" hide />
+                    <YAxis dataKey="name" type="category" width={60} tick={{fontSize: 12}} axisLine={false} tickLine={false} />
+                    <Tooltip cursor={{fill: 'transparent'}} contentStyle={{borderRadius: '8px'}} />
+                    <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={24}>
+                      {woStats.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                      ))}
+                    </Bar>
+                 </BarChart>
+              </ResponsiveContainer>
+           </div>
+        </div>
+
+        {/* Inspection Statistics */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+           <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-800 flex items-center">
+                 <ClipboardCheck className="mr-2 text-slate-500" size={20} /> 巡检结果分布
+              </h3>
+              <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded-full">总任务: {MOCK_INSPECTIONS.length}</span>
+           </div>
+           <div className="h-56 flex items-center justify-center">
+              <ResponsiveContainer width="100%" height="100%">
+                 <PieChart>
+                    <Pie
+                       data={inspStats}
+                       cx="50%"
+                       cy="50%"
+                       innerRadius={50}
+                       outerRadius={70}
+                       paddingAngle={5}
+                       dataKey="value"
+                       label={({name, percent}) => `${name} ${(percent * 100).toFixed(0)}%`}
+                    >
+                       {inspStats.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={[CHART_COLORS.emerald, CHART_COLORS.rose, CHART_COLORS.slate][index % 3]} />
+                       ))}
+                    </Pie>
+                    <Tooltip />
+                 </PieChart>
+              </ResponsiveContainer>
+           </div>
         </div>
       </div>
 
