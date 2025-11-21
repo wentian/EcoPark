@@ -1,5 +1,5 @@
 
-import { Enterprise, EnterpriseStatus, RiskLevel, HazmatSensor, AccessLog, WorkOrder, VehicleType, SystemLog, Role } from './types';
+import { Enterprise, EnterpriseStatus, RiskLevel, HazmatSensor, AccessLog, WorkOrder, VehicleType, SystemLog, Role, UserAccount } from './types';
 import { 
   LayoutDashboard, 
   Building2, 
@@ -61,6 +61,13 @@ export const MOCK_ROLES: Role[] = [
   { id: 'R002', name: '安保人员', description: '负责人员车辆进出核验、实时监控查看', users: 12, permissions: ['access.view', 'access.approve', 'monitor.view'] },
   { id: 'R003', name: '巡检人员', description: '负责日常隐患排查、设施维保记录录入', users: 8, permissions: ['inspection.create', 'inspection.view', 'workorder.update'] },
   { id: 'R004', name: '企业管理员', description: '负责本企业信息上报、人员车辆备案申请', users: 45, permissions: ['enterprise.edit', 'access.apply', 'hazard.report'] },
+];
+
+export const MOCK_USERS: UserAccount[] = [
+  { id: 'U001', username: 'admin', name: '系统管理员', role: '园区管理员', department: '运营中心', email: 'admin@ecopark.com', phone: '13800138000', status: 'Active', lastLogin: '2023-10-26 09:00:00' },
+  { id: 'U002', username: 'security_lead', name: '张建国', role: '安保人员', department: '安保部', email: 'zhang.jg@ecopark.com', phone: '13912345678', status: 'Active', lastLogin: '2023-10-26 08:30:00' },
+  { id: 'U003', username: 'ops_manager', name: '李运维', role: '巡检人员', department: '工程部', email: 'li.yw@ecopark.com', phone: '13787654321', status: 'Frozen', lastLogin: '2023-10-20 14:20:00' },
+  { id: 'U004', username: 'ent_user_01', name: '宏达管理员', role: '企业管理员', department: '宏达电镀', email: 'admin@hongda.com', phone: '13666666666', status: 'Active', lastLogin: '2023-10-25 16:00:00' },
 ];
 
 export const CHART_COLORS = {

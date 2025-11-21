@@ -82,3 +82,15 @@ export interface Role {
   users: number;
   permissions: string[];
 }
+
+export interface UserAccount {
+  id: string;
+  username: string;
+  name: string;
+  role: string;
+  department: string;
+  email: string;
+  phone: string;
+  status: 'Active' | 'Frozen';
+  lastLogin: string;
+}

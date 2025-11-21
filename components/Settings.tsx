@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
-import { MOCK_SYSTEM_LOGS, MOCK_ROLES } from '../constants';
+import { MOCK_SYSTEM_LOGS, MOCK_ROLES, MOCK_USERS } from '../constants';
+import { UserAccount } from '../types';
 import { 
   Save, 
   Shield, 
@@ -16,12 +17,35 @@ import {
   Download,
   ShieldAlert,
   Car,
-  Building2
+  Building2,
+  Users,
+  Edit,
+  Trash2,
+  UserPlus,
+  Power,
+  Unlock,
+  X,
+  CheckCircle2,
+  Ban
 } from 'lucide-react';
 
 const Settings: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'config' | 'roles' | 'logs'>('config');
+  const [activeTab, setActiveTab] = useState<'config' | 'roles' | 'logs' | 'users'>('config');
   const [selectedRole, setSelectedRole] = useState(MOCK_ROLES[0].id);
+
+  // Users State
+  const [users, setUsers] = useState<UserAccount[]>(MOCK_USERS);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [userFormData, setUserFormData] = useState({
+    username: '',
+    name: '',
+    role: '',
+    department: '',
+    email: '',
+    phone: ''
+  });
 
   // Configuration State (Mock)
   const [configs, setConfigs] = useState({
@@ -39,30 +63,96 @@ const Settings: React.FC = () => {
     alert('配置已保存');
   };
 
+  // --- User Management Handlers ---
+  const openCreateUserModal = () => {
+    setCurrentUser(null);
+    setUserFormData({ username: '', name: '', role: MOCK_ROLES[0].name, department: '', email: '', phone: '' });
+    setIsUserModalOpen(true);
+  };
+
+  const openEditUserModal = (user: UserAccount) => {
+    setCurrentUser(user);
+    setUserFormData({
+      username: user.username,
+      name: user.name,
+      role: user.role,
+      department: user.department,
+      email: user.email,
+      phone: user.phone
+    });
+    setIsUserModalOpen(true);
+  };
+
+  const handleSaveUser = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (currentUser) {
+      // Edit
+      setUsers(users.map(u => u.id === currentUser.id ? { ...u, ...userFormData } : u));
+      alert(`账号 ${userFormData.username} 更新成功`);
+    } else {
+      // Create
+      const newUser: UserAccount = {
+        id: `U${Math.floor(Math.random() * 10000)}`,
+        ...userFormData,
+        status: 'Active',
+        lastLogin: 'Never'
+      };
+      setUsers([...users, newUser]);
+      alert(`账号 ${userFormData.username} 创建成功`);
+    }
+    setIsUserModalOpen(false);
+  };
+
+  const handleDeleteUser = (id: string) => {
+    if (window.confirm('确定要删除该账号吗？此操作不可恢复。')) {
+      setUsers(users.filter(u => u.id !== id));
+    }
+  };
+
+  const handleToggleUserStatus = (id: string) => {
+    setUsers(users.map(u => {
+      if (u.id === id) {
+        const newStatus = u.status === 'Active' ? 'Frozen' : 'Active';
+        return { ...u, status: newStatus };
+      }
+      return u;
+    }));
+  };
+
+  const filteredUsers = users.filter(u => 
+    u.name.includes(searchTerm) || u.username.includes(searchTerm) || u.department.includes(searchTerm)
+  );
+
   return (
-    <div className="p-6 animate-fade-in h-full flex flex-col">
+    <div className="p-6 animate-fade-in h-full flex flex-col relative">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900">系统管理与设置</h1>
-        <p className="text-slate-500 text-sm">权限分配 • 日志审计 • 基础参数配置</p>
+        <p className="text-slate-500 text-sm">账号管理 • 权限分配 • 日志审计 • 基础配置</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex space-x-1 bg-slate-100 p-1 rounded-xl w-fit mb-6">
+      <div className="flex space-x-1 bg-slate-100 p-1 rounded-xl w-fit mb-6 overflow-x-auto">
         <button 
           onClick={() => setActiveTab('config')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all ${activeTab === 'config' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all whitespace-nowrap ${activeTab === 'config' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
         >
           <SettingsIcon size={16} className="mr-2" /> 基础配置
         </button>
         <button 
+          onClick={() => setActiveTab('users')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all whitespace-nowrap ${activeTab === 'users' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+        >
+          <Users size={16} className="mr-2" /> 账号管理
+        </button>
+        <button 
           onClick={() => setActiveTab('roles')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all ${activeTab === 'roles' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all whitespace-nowrap ${activeTab === 'roles' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
         >
           <Shield size={16} className="mr-2" /> 权限管理
         </button>
         <button 
           onClick={() => setActiveTab('logs')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all ${activeTab === 'logs' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all whitespace-nowrap ${activeTab === 'logs' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
         >
           <FileText size={16} className="mr-2" /> 日志审计
         </button>
@@ -172,6 +262,111 @@ const Settings: React.FC = () => {
                   <Save size={18} className="mr-2" /> 保存配置更改
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* === User Management Tab === */}
+        {activeTab === 'users' && (
+          <div className="flex flex-col h-full">
+            {/* Toolbar */}
+            <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0">
+               <div className="flex space-x-3 w-full sm:w-auto">
+                 <div className="relative w-full sm:w-64">
+                    <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
+                    <input 
+                      type="text" 
+                      placeholder="搜索姓名、账号或部门..." 
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none w-full" 
+                    />
+                 </div>
+               </div>
+               <button 
+                 onClick={openCreateUserModal}
+                 className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium flex items-center justify-center hover:bg-blue-700 shadow-sm"
+               >
+                 <UserPlus size={16} className="mr-2" /> 新建账号
+               </button>
+            </div>
+
+            {/* Table */}
+            <div className="flex-1 overflow-auto">
+               <table className="w-full text-left border-collapse">
+                 <thead className="bg-white sticky top-0 shadow-sm z-10">
+                   <tr>
+                     <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase border-b border-slate-200">用户信息</th>
+                     <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase border-b border-slate-200">角色 / 部门</th>
+                     <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase border-b border-slate-200">联系方式</th>
+                     <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase border-b border-slate-200">状态</th>
+                     <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase border-b border-slate-200">最后登录</th>
+                     <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase border-b border-slate-200 text-right">操作</th>
+                   </tr>
+                 </thead>
+                 <tbody className="divide-y divide-slate-100">
+                   {filteredUsers.map(user => (
+                     <tr key={user.id} className="hover:bg-slate-50 transition-colors">
+                       <td className="px-6 py-4">
+                         <div className="flex items-center">
+                           <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-lg mr-3">
+                             {user.name.charAt(0)}
+                           </div>
+                           <div>
+                             <div className="text-sm font-medium text-slate-900">{user.name}</div>
+                             <div className="text-xs text-slate-500">@{user.username}</div>
+                           </div>
+                         </div>
+                       </td>
+                       <td className="px-6 py-4">
+                         <div className="text-sm text-slate-900">{user.role}</div>
+                         <div className="text-xs text-slate-500">{user.department}</div>
+                       </td>
+                       <td className="px-6 py-4 text-sm text-slate-600">
+                         <div>{user.phone}</div>
+                         <div className="text-xs text-slate-400">{user.email}</div>
+                       </td>
+                       <td className="px-6 py-4">
+                         {user.status === 'Active' ? (
+                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                             <CheckCircle2 size={12} className="mr-1" /> 正常
+                           </span>
+                         ) : (
+                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                             <Ban size={12} className="mr-1" /> 已冻结
+                           </span>
+                         )}
+                       </td>
+                       <td className="px-6 py-4 text-sm text-slate-500 font-mono">
+                         {user.lastLogin}
+                       </td>
+                       <td className="px-6 py-4 text-right space-x-2">
+                         <button 
+                          onClick={() => openEditUserModal(user)}
+                          className="text-slate-400 hover:text-blue-600 transition-colors p-1" title="编辑">
+                           <Edit size={16} />
+                         </button>
+                         <button 
+                          onClick={() => handleToggleUserStatus(user.id)}
+                          className={`text-slate-400 transition-colors p-1 ${user.status === 'Active' ? 'hover:text-amber-600' : 'hover:text-emerald-600'}`} 
+                          title={user.status === 'Active' ? "冻结账号" : "解冻账号"}
+                         >
+                           {user.status === 'Active' ? <Lock size={16} /> : <Unlock size={16} />}
+                         </button>
+                         <button 
+                          onClick={() => handleDeleteUser(user.id)}
+                          className="text-slate-400 hover:text-rose-600 transition-colors p-1" title="删除">
+                           <Trash2 size={16} />
+                         </button>
+                       </td>
+                     </tr>
+                   ))}
+                 </tbody>
+               </table>
+            </div>
+            
+            <div className="p-4 border-t border-slate-200 bg-slate-50 text-xs text-slate-500 flex justify-between">
+               <span>显示 {filteredUsers.length} 个账号</span>
             </div>
           </div>
         )}
@@ -350,6 +545,121 @@ const Settings: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* User Modal */}
+      {isUserModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div className="flex justify-between items-center p-6 border-b border-slate-100">
+              <h3 className="text-xl font-bold text-slate-900">{currentUser ? '编辑账号' : '新建账号'}</h3>
+              <button onClick={() => setIsUserModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <X size={24} />
+              </button>
+            </div>
+            <form onSubmit={handleSaveUser} className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">账号 (Username)</label>
+                  <input 
+                    type="text" 
+                    required 
+                    disabled={!!currentUser}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-slate-100 disabled:text-slate-500" 
+                    placeholder="登录用户名" 
+                    value={userFormData.username}
+                    onChange={(e) => setUserFormData({...userFormData, username: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">姓名</label>
+                  <input 
+                    type="text" 
+                    required 
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
+                    placeholder="真实姓名" 
+                    value={userFormData.name}
+                    onChange={(e) => setUserFormData({...userFormData, name: e.target.value})}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">所属角色</label>
+                  <select 
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+                    value={userFormData.role}
+                    onChange={(e) => setUserFormData({...userFormData, role: e.target.value})}
+                  >
+                    {MOCK_ROLES.map(role => (
+                      <option key={role.id} value={role.name}>{role.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">部门</label>
+                  <input 
+                    type="text" 
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
+                    placeholder="如: 运营中心" 
+                    value={userFormData.department}
+                    onChange={(e) => setUserFormData({...userFormData, department: e.target.value})}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">联系电话</label>
+                <input 
+                  type="tel" 
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
+                  placeholder="手机号码" 
+                  value={userFormData.phone}
+                  onChange={(e) => setUserFormData({...userFormData, phone: e.target.value})}
+                />
+              </div>
+               <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">电子邮箱</label>
+                <input 
+                  type="email" 
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
+                  placeholder="example@ecopark.com" 
+                  value={userFormData.email}
+                  onChange={(e) => setUserFormData({...userFormData, email: e.target.value})}
+                />
+              </div>
+
+              {!currentUser && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">初始密码</label>
+                  <input 
+                    type="text" 
+                    disabled
+                    className="w-full px-3 py-2 border border-slate-200 bg-slate-50 text-slate-500 rounded-lg outline-none" 
+                    value="EcoPark@2023 (默认)"
+                  />
+                </div>
+              )}
+              
+              <div className="pt-4 flex justify-end space-x-3">
+                <button 
+                  type="button" 
+                  onClick={() => setIsUserModalOpen(false)}
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium"
+                >
+                  取消
+                </button>
+                <button 
+                  type="submit" 
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium shadow-sm"
+                >
+                  {currentUser ? '保存更改' : '创建账号'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
